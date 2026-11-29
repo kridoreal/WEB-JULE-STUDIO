@@ -1,0 +1,252 @@
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { motion } from 'framer-motion'
+import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp } from 'lucide-react'
+import DashboardPreview from './components/DashboardPreview'
+import { features, games } from './data/features'
+
+const JuleScene = lazy(() => import('./components/JuleScene'))
+
+const reveal = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0 },
+}
+
+const navItems = [
+  ['Tentang', 'tentang'],
+  ['Fitur', 'fitur'],
+  ['Ekosistem', 'ekosistem'],
+  ['Demo', 'demo'],
+  ['Teknologi', 'teknologi'],
+] as const
+
+function Logo({ compact = false }: { compact?: boolean }) {
+  return (
+    <a className={`logo ${compact ? 'logo-compact' : ''}`} href="#beranda" aria-label="JULE STUDIO">
+      <img src="/assets/jule-icon.png" alt="" />
+      <span>JULE <b>STUDIO</b></span>
+    </a>
+  )
+}
+
+export default function App() {
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [demo, setDemo] = useState('chat')
+  const [webglAvailable, setWebglAvailable] = useState(true)
+
+  useEffect(() => {
+    const canvas = document.createElement('canvas')
+    setWebglAvailable(Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl')))
+  }, [])
+
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    setMenuOpen(false)
+  }
+
+  return (
+    <main>
+      <header className="nav">
+        <Logo />
+        <nav aria-label="Navigasi utama" className={menuOpen ? 'nav-links open' : 'nav-links'}>
+          {navItems.map(([label, id]) => (
+            <button key={id} onClick={() => scrollTo(id)}>{label}</button>
+          ))}
+        </nav>
+        <button className="nav-cta" onClick={() => scrollTo('download')}>Lihat Versi <ArrowRight size={15} /></button>
+        <button className="menu-button" onClick={() => setMenuOpen(v => !v)} aria-label="Buka menu">
+          {menuOpen ? <X /> : <Menu />}
+        </button>
+      </header>
+
+      <section className="hero" id="beranda">
+        <div className="grid-bg" />
+        <div className="hero-glow one" /><div className="hero-glow two" />
+        <motion.div className="hero-copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.8 }}>
+          <div className="eyebrow"><span /> ECOSYSTEM 3.2.0 <b>LIVE</b></div>
+          <h1>Livestream.<br /><em>Secara Terhubung.</em></h1>
+          <p>Pusat kendali livestream untuk mengubah chat TikTok dan YouTube menjadi pengalaman interaktif: game, poin, AI, suara, dan overlay OBS dalam satu ekosistem.</p>
+          <div className="hero-actions">
+            <button className="button primary" onClick={() => scrollTo('fitur')}>Jelajahi Fitur <ArrowRight size={17} /></button>
+            <button className="button secondary" onClick={() => scrollTo('tentang')}>Tentang JULE STUDIO</button>
+          </div>
+          <div className="hero-proof">
+            <div><b>2</b><span>Platform live</span></div>
+            <div><b>5+</b><span>Mode overlay</span></div>
+            <div><b>4</b><span>Game aktif</span></div>
+          </div>
+        </motion.div>
+        <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.15 }}>
+          {webglAvailable ? (
+            <Suspense fallback={<div className="scene-fallback"><Sparkles /></div>}>
+              <JuleScene />
+            </Suspense>
+          ) : (
+            <div className="scene-fallback"><div className="fallback-orb" /><Sparkles /></div>
+          )}
+          <div className="floating-card card-a"><Radio size={16} /><span><small>LIVE CHAT</small><b>Connected</b></span></div>
+          <div className="floating-card card-b"><Trophy size={16} /><span><small>POINTS</small><b>+250</b></span></div>
+          <div className="floating-card card-c"><CircleDot size={16} /><span><small>SYSTEM</small><b>Operational</b></span></div>
+        </motion.div>
+        <button className="scroll-cue" onClick={() => scrollTo('tentang')} aria-label="Geser ke bagian tentang"><ChevronDown /></button>
+      </section>
+
+      <section className="section about" id="tentang">
+        <motion.div className="about-copy" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} variants={reveal}>
+          <div className="section-kicker">01 / TENTANG PRODUK</div>
+          <h2>Satu ruang kendali.<br /><em>Seluruh ekosistem live.</em></h2>
+          <p>JULE STUDIO adalah aplikasi desktop dan server lokal untuk mengelola interaksi livestream. Proyek menggabungkan dashboard React/TypeScript, bot Node.js/Express, integrasi TikTok LIVE dan YouTube LIVE, penyimpanan Supabase, serta Browser Source OBS.</p>
+          <p>Tujuannya adalah membantu streamer mengubah percakapan penonton menjadi aktivitas: dari hadiah dan poin, hingga game, voting, TTS, dan overlay visual.</p>
+          <div className="about-points">
+            <div><ShieldCheck /><span><b>Backend terkelola</b><small>Integrasi & credential tetap di server</small></span></div>
+            <div><Layers3 /><span><b>Arsitektur modular</b><small>Dashboard, bot, data, dan overlay terpisah</small></span></div>
+          </div>
+        </motion.div>
+        <motion.div className="about-visual" initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
+          <DashboardPreview />
+        </motion.div>
+      </section>
+
+      <section className="section features" id="fitur">
+        <div className="section-heading">
+          <div><div className="section-kicker">02 / FITUR UTAMA</div><h2>Dibangun untuk <em>aksi live.</em></h2></div>
+          <p>Setiap modul berasal dari implementasi JULE STUDIO yang aktif dan dapat digunakan dalam alur produk nyata.</p>
+        </div>
+        <div className="feature-grid">
+          {features.map((feature, i) => {
+            const Icon = feature.icon
+            return (
+              <motion.article className={`feature-card accent-${feature.accent}`} key={feature.title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={reveal} transition={{ delay: i * 0.05 }}>
+                <div className="feature-icon"><Icon /></div>
+                <small>{feature.label}</small>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+                <button onClick={() => scrollTo('demo')} aria-label={`Lihat demo ${feature.title}`}>LIHAT MODUL <ArrowRight size={14} /></button>
+              </motion.article>
+            )
+          })}
+        </div>
+      </section>
+
+      <section className="section ecosystem" id="ekosistem">
+        <div className="ecosystem-head">
+          <div className="section-kicker">03 / EKOSISTEM LIVE</div>
+          <h2>Dari platform, menuju <em>aksi bersama.</em></h2>
+        </div>
+        <div className="flow">
+          <article className="platform-node tiktok"><div className="node-logo">♪</div><small>TIKTOK LIVE</small><b>Chat · Gift · Event</b></article>
+          <div className="flow-line"><span /><span /><span /></div>
+          <article className="core-node"><img src="/assets/jule-icon.png" alt="" /><small>JULE ENGINE</small><b>Normalize & Route</b></article>
+          <div className="flow-line reverse"><span /><span /><span /></div>
+          <article className="platform-node youtube"><div className="node-logo">▶</div><small>YOUTUBE LIVE</small><b>Chat · Super Chat · Stats</b></article>
+        </div>
+        <div className="ecosystem-output">
+          {['Unified Chat', 'Games & Effects', 'Points & AI', 'OBS Browser Sources'].map((item) => <span key={item}><i />{item}</span>)}
+        </div>
+      </section>
+
+      <section className="section demo" id="demo">
+        <div className="section-heading">
+          <div><div className="section-kicker">04 / DEMONSTRASI</div><h2>Preview pengalaman <em>JULE STUDIO.</em></h2></div>
+          <p>Simulasi antarmuka. Data di bawah bukan koneksi live atau akun platform nyata.</p>
+        </div>
+        <div className="demo-layout">
+          <div className="demo-tabs" role="tablist" aria-label="Pilihan demonstrasi">
+            {[
+              ['chat', MessageIcon, 'Live Chat'],
+              ['game', Gamepad2, 'Game Interaktif'],
+              ['points', Trophy, 'Leaderboard'],
+              ['obs', MonitorUp, 'OBS Overlay'],
+            ].map(([id, Icon, label]) => (
+              <button role="tab" aria-selected={demo === id} className={demo === id ? 'active' : ''} key={String(id)} onClick={() => setDemo(String(id))}>
+                <Icon size={18} />{String(label)}
+              </button>
+            ))}
+          </div>
+          <div className="demo-screen">
+            {demo === 'chat' && <DemoChat />}
+            {demo === 'game' && <DemoGame />}
+            {demo === 'points' && <DemoPoints />}
+            {demo === 'obs' && <DemoObs />}
+          </div>
+        </div>
+      </section>
+
+      <section className="section games-section">
+        <div className="section-heading">
+          <div><div className="section-kicker">05 / GAMES & OVERLAY</div><h2>Interaksi yang <em>ikut hidup.</em></h2></div>
+        </div>
+        <div className="games-grid">
+          {games.map((game, i) => (
+            <motion.article key={game.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal}>
+              <div className={`game-art game-${i}`}><div className="game-grid" /><span>{game.code}</span><div className="game-orbit" /></div>
+              <div className="game-meta"><small>{game.stat}</small><h3>{game.title}</h3><p>{game.description}</p></div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      <section className="section technology" id="teknologi">
+        <div className="tech-copy">
+          <div className="section-kicker">06 / TEKNOLOGI</div>
+          <h2>Modern di permukaan.<br /><em>Terstruktur di inti.</em></h2>
+          <p>Arsitektur JULE STUDIO memisahkan pengalaman dashboard, proses bot, domain fitur, persistence, integrasi platform, dan renderer overlay.</p>
+        </div>
+        <div className="tech-stack">
+          {[
+            ['CLIENT', 'React 19 · TypeScript · Vite'],
+            ['SERVER', 'Node.js · Express · SSE / WebSocket'],
+            ['INTEGRATIONS', 'TikTok · YouTube · Gemini'],
+            ['DATA', 'Supabase PostgreSQL · Hosted API'],
+            ['DESKTOP', 'Electron · Windows Packaging'],
+            ['OVERLAY', 'OBS Browser Sources · Realtime State'],
+          ].map(([label, value]) => <div key={label}><small>{label}</small><b>{value}</b></div>)}
+        </div>
+      </section>
+
+      <section className="download" id="download">
+        <div className="download-orb" />
+        <div>
+          <div className="section-kicker">07 / DOWNLOAD</div>
+          <h2>JULE STUDIO <em>3.2.0</em></h2>
+          <p>Versi ini terverifikasi dari package sumber JULE STUDIO. Tautan paket rilis belum dipublikasikan di proyek, sehingga website tidak membuat download palsu.</p>
+        </div>
+        <button className="button primary" onClick={() => document.getElementById('release-note')?.scrollIntoView({ behavior: 'smooth' })}>
+          <Download size={17} /> Status Rilis
+        </button>
+        <div id="release-note" className="release-note"><CircleDot /> Release installer belum terverifikasi · konfigurasi tautan akan diperbarui saat URL rilis tersedia.</div>
+      </section>
+
+      <footer>
+        <Logo compact />
+        <nav aria-label="Navigasi footer">
+          {navItems.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}
+        </nav>
+        <p>© 2026 JULE STUDIO. All rights reserved.</p>
+      </footer>
+    </main>
+  )
+}
+
+function MessageIcon(props: { size?: number }) {
+  return <Radio size={props.size} />
+}
+
+function DemoChat() {
+  return <div className="chat-demo">
+    <div className="demo-bar"><b>Unified Live Chat</b><span><i /> 1.248 aktif</span></div>
+    {[
+      ['AuliaR', 'TikTok', 'Seruuu! lanjut game-nya 🔥'],
+      ['RadenDev', 'YouTube', 'Hari ini Warzone mulai?'],
+      ['Kayla Y', 'TikTok', 'Aku sudah dapat 250 poin!'],
+    ].map(([name, platform, message]) => <div className="chat-line" key={name}><div>{name[0]}</div><span><b>{name} <small>{platform}</small></b><p>{message}</p></span></div>)}
+  </div>
+}
+function DemoGame() {
+  return <div className="game-demo"><div className="game-screen"><div className="maze">{Array.from({ length: 40 }).map((_, i) => <i className={i === 7 || i === 32 ? 'wall' : i === 18 ? 'player' : ''} key={i} />)}</div><span className="player-token">K</span></div><aside><small>LABIRIN / SIMULASI</small><b>Lobby terbuka</b><div><span>Player</span><strong>12</strong></div><div><span>Waktu</span><strong>00:42</strong></div></aside></div>
+}
+function DemoPoints() {
+  return <div className="points-demo"><div className="demo-bar"><b>Community Leaderboard</b><span>DEMO DATA</span></div>{[['01','AuliaR','8.420'],['02','RadenDev','7.880'],['03','Kayla Y','6.950']].map(([rank,name,points]) => <div className="rank-line" key={name}><b>{rank}</b><i>{name[0]}</i><span>{name}</span><strong>{points} pts</strong></div>)}</div>
+}
+function DemoObs() {
+  return <div className="obs-demo"><div className="obs-frame"><div className="obs-hud"><span>LIVE</span><b>JULE STUDIO</b></div><div className="obs-chat"><b>LIVE CHAT</b><p><i>A</i> AuliaR: Mantap! 🔥</p><p><i>R</i> RadenDev: +250</p></div><div className="obs-alert"><Trophy /> <span><small>NEW HIGHLIGHT</small><b>Kayla Y · 3.2K</b></span></div></div><aside><small>UNIFIED OBS</small><b>Gaming Layout</b><div className="layer on">HUD <span /></div><div className="layer on">CHAT <span /></div><div className="layer on">INTERACTION <span /></div></aside></div>
+}
