@@ -215,7 +215,7 @@ export default function App() {
           className="button primary"
           href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
         >
-          <Download size={17} /> Ambil JULE STUDIO 3.2.1
+          <Download size={17} /> Download
         </a>
         <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
       </section>
