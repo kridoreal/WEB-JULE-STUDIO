@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, CircleDot, Trophy, MonitorUp } from 'lucide-react'
+import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp } from 'lucide-react'
 import DashboardPreview from './components/DashboardPreview'
 import { features, games } from './data/features'
 
@@ -209,12 +209,15 @@ export default function App() {
         <div>
           <div className="section-kicker">07 / DOWNLOAD</div>
           <h2>JULE STUDIO <em>3.2.1</em></h2>
-          <p>Aplikasi desktop berfokus pada ekosistem JULE Cloud Staging. Login dan data poin memakai layanan cloud, sedangkan pengaturan, lisensi, antrean, dan riwayat game dapat tersimpan secara lokal.</p>
+          <p>Unduh JULE STUDIO Portable untuk Windows. Aplikasi menggunakan JULE Cloud Staging untuk login dan data poin, sementara pengaturan, lisensi, antrean, serta riwayat game dapat tersimpan secara lokal.</p>
         </div>
-        <button className="button primary" onClick={() => scrollTo('fitur')}>
-          <ArrowRight size={17} /> Jelajahi versi 3.2.1
-        </button>
-        <div className="release-note"><CircleDot /> Windows Desktop · OBS Studio · Lisensi lokal</div>
+        <a
+          className="button primary"
+          href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
+        >
+          <Download size={17} /> Download v3.2.1
+        </a>
+        <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
       </section>
 
       <footer>
