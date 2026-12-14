@@ -1,9 +1,10 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp } from 'lucide-react'
+import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp, Languages } from 'lucide-react'
 import { FaDiscord, FaGithub, FaTiktok, FaYoutube } from 'react-icons/fa6'
 import DashboardPreview from './components/DashboardPreview'
-import { features, games } from './data/features'
+import { featureStyles, gameArt } from './data/features'
+import { languageOptions, localeCodes, translations, type Language, type SiteCopy } from './data/i18n'
 
 const JuleScene = lazy(() => import('./components/JuleScene'))
 
@@ -12,14 +13,9 @@ const reveal = {
   visible: { opacity: 1, y: 0 },
 }
 
-const navItems = [
-  ['Tentang', 'tentang'],
-  ['Fitur', 'fitur'],
-  ['Ekosistem', 'ekosistem'],
-  ['Demo', 'demo'],
-  ['Teknologi', 'teknologi'],
-  ['Rilis', 'download'],
-] as const
+const navIds = ['tentang', 'fitur', 'ekosistem', 'demo', 'teknologi', 'download'] as const
+const demoTabIds = ['chat', 'game', 'points', 'obs'] as const
+const demoTabIcons = [MessageIcon, Gamepad2, Trophy, MonitorUp] as const
 
 type DownloadCountState =
   | { status: 'loading' }
@@ -65,13 +61,21 @@ function Logo({ compact = false }: { compact?: boolean }) {
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [demo, setDemo] = useState('chat')
+  const [language, setLanguage] = useState<Language>('id')
   const [webglAvailable, setWebglAvailable] = useState(true)
   const [downloadCount, setDownloadCount] = useState<DownloadCountState>({ status: 'loading' })
+  const copy = translations[language]
 
   useEffect(() => {
     const canvas = document.createElement('canvas')
     setWebglAvailable(Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl')))
   }, [])
+
+  useEffect(() => {
+    document.documentElement.lang = localeCodes[language]
+    document.title = copy.pageTitle
+    document.querySelector('meta[name="description"]')?.setAttribute('content', copy.hero.description)
+  }, [copy, language])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -112,13 +116,29 @@ export default function App() {
     <main>
       <header className="nav">
         <Logo />
-        <nav aria-label="Navigasi utama" className={menuOpen ? 'nav-links open' : 'nav-links'}>
-          {navItems.map(([label, id]) => (
-            <button key={id} onClick={() => scrollTo(id)}>{label}</button>
+        <nav aria-label={copy.nav.aria} className={menuOpen ? 'nav-links open' : 'nav-links'}>
+          {copy.nav.items.map((label, index) => (
+            <button key={navIds[index]} onClick={() => scrollTo(navIds[index])}>{label}</button>
           ))}
         </nav>
-        <button className="nav-cta" onClick={() => scrollTo('download')}>Coba JULE STUDIO <ArrowRight size={15} /></button>
-        <button className="menu-button" onClick={() => setMenuOpen(v => !v)} aria-label="Buka menu">
+        <label className="language-picker">
+          <Languages size={16} aria-hidden="true" />
+          <span className="visually-hidden">{copy.languageLabel}</span>
+          <select
+            aria-label={copy.languageLabel}
+            value={language}
+            onChange={(event) => {
+              const selected = languageOptions.find((option) => option.value === event.target.value)
+              if (selected) setLanguage(selected.value)
+            }}
+          >
+            {languageOptions.map((option) => (
+              <option key={option.value} value={option.value}>{option.label}</option>
+            ))}
+          </select>
+        </label>
+        <button className="nav-cta" onClick={() => scrollTo('download')}>{copy.nav.cta} <ArrowRight size={15} /></button>
+        <button className="menu-button" onClick={() => setMenuOpen(v => !v)} aria-label={menuOpen ? copy.nav.closeMenu : copy.nav.openMenu}>
           {menuOpen ? <X /> : <Menu />}
         </button>
       </header>
@@ -127,17 +147,17 @@ export default function App() {
         <div className="grid-bg" />
         <div className="hero-glow one" /><div className="hero-glow two" />
         <motion.div className="hero-copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.8 }}>
-          <div className="eyebrow"><span /> ECOSYSTEM 3.2.1 <b>STAGING</b></div>
-          <h1>Bukan sekadar live.<br /><em>Ajak mereka bermain.</em></h1>
-          <p>Satu chat bisa memicu game, mengumpulkan poin, menyalakan efek, atau dibacakan dengan suara. Satukan TikTok LIVE dan YouTube LIVE—lalu biarkan penonton ikut membentuk jalannya siaran.</p>
+          <div className="eyebrow"><span /> {copy.hero.eyebrow} 3.2.1 <b>{copy.hero.badge}</b></div>
+          <h1>{copy.hero.title}<br /><em>{copy.hero.accent}</em></h1>
+          <p>{copy.hero.description}</p>
           <div className="hero-actions">
-            <button className="button primary" onClick={() => scrollTo('fitur')}>Lihat yang Bisa Dilakukan <ArrowRight size={17} /></button>
-            <button className="button secondary" onClick={() => scrollTo('demo')}>Intip Demo</button>
+            <button className="button primary" onClick={() => scrollTo('fitur')}>{copy.hero.explore} <ArrowRight size={17} /></button>
+            <button className="button secondary" onClick={() => scrollTo('demo')}>{copy.hero.demo}</button>
           </div>
           <div className="hero-proof">
-            <div><b>2</b><span>Platform live</span></div>
-            <div><b>6+</b><span>Mode overlay</span></div>
-            <div><b>6</b><span>Game interaktif</span></div>
+            <div><b>2</b><span>{copy.hero.stats[0]}</span></div>
+            <div><b>6+</b><span>{copy.hero.stats[1]}</span></div>
+            <div><b>6</b><span>{copy.hero.stats[2]}</span></div>
           </div>
         </motion.div>
         <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.15 }}>
@@ -148,44 +168,44 @@ export default function App() {
           ) : (
             <div className="scene-fallback"><div className="fallback-orb" /><Sparkles /></div>
           )}
-          <div className="floating-card card-a"><Radio size={16} /><span><small>LIVE CHAT</small><b>Connected</b></span></div>
-          <div className="floating-card card-b"><Trophy size={16} /><span><small>POINTS</small><b>+250</b></span></div>
-          <div className="floating-card card-c"><CircleDot size={16} /><span><small>SYSTEM</small><b>Operational</b></span></div>
+          <div className="floating-card card-a"><Radio size={16} /><span><small>{copy.demo.chatTitle}</small><b>{copy.preview.active}</b></span></div>
+          <div className="floating-card card-b"><Trophy size={16} /><span><small>{copy.demo.tabs[2]}</small><b>+250</b></span></div>
+          <div className="floating-card card-c"><CircleDot size={16} /><span><small>JULE STUDIO</small><b>{copy.preview.stable}</b></span></div>
         </motion.div>
-        <button className="scroll-cue" onClick={() => scrollTo('tentang')} aria-label="Geser ke bagian tentang"><ChevronDown /></button>
+        <button className="scroll-cue" onClick={() => scrollTo('tentang')} aria-label={copy.hero.scroll}><ChevronDown /></button>
       </section>
 
       <section className="section about" id="tentang">
         <motion.div className="about-copy" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} variants={reveal}>
-          <div className="section-kicker">01 / TENTANG PRODUK</div>
-          <h2>Chat masuk.<br /><em>Pertunjukan dimulai.</em></h2>
-          <p>JULE STUDIO menyatukan TikTok LIVE dan YouTube LIVE dalam satu pusat kendali. Pantau percakapan, kelola bot, dan kirim aktivitas penonton ke game serta overlay OBS tanpa kehilangan kendali atas siaran.</p>
-          <p>Dari satu pesan, penonton bisa bergabung ke game, naik peringkat, mengirim media, memicu Throwables, ikut voting, atau mendengar respons AI lewat TTS. Chat bukan lagi sekadar obrolan—ia jadi bagian dari pertunjukan.</p>
+          <div className="section-kicker">{copy.about.kicker}</div>
+          <h2>{copy.about.title}<br /><em>{copy.about.accent}</em></h2>
+          <p>{copy.about.paragraphs[0]}</p>
+          <p>{copy.about.paragraphs[1]}</p>
           <div className="about-points">
-            <div><ShieldCheck /><span><b>Kendali tetap di tanganmu</b><small>Dashboard terpisah dari tampilan OBS</small></span></div>
-            <div><Layers3 /><span><b>Semua saling terhubung</b><small>Chat, game, poin, suara, dan overlay</small></span></div>
+            <div><ShieldCheck /><span><b>{copy.about.controlTitle}</b><small>{copy.about.controlDetail}</small></span></div>
+            <div><Layers3 /><span><b>{copy.about.connectedTitle}</b><small>{copy.about.connectedDetail}</small></span></div>
           </div>
         </motion.div>
         <motion.div className="about-visual" initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
-          <DashboardPreview />
+          <DashboardPreview copy={copy.preview} />
         </motion.div>
       </section>
 
       <section className="section features" id="fitur">
         <div className="section-heading">
-          <div><div className="section-kicker">02 / FITUR UTAMA</div><h2>Bagaimana jika chat<br />bisa <em>mengubah jalannya live?</em></h2></div>
-          <p>Kenali alat yang mengubah pesan penonton menjadi aksi—dari game dan poin, sampai suara serta efek di layar.</p>
+          <div><div className="section-kicker">{copy.featuresSection.kicker}</div><h2>{copy.featuresSection.title}<br /><em>{copy.featuresSection.accent}</em></h2></div>
+          <p>{copy.featuresSection.description}</p>
         </div>
         <div className="feature-grid">
-          {features.map((feature, i) => {
-            const Icon = feature.icon
+          {copy.features.map((feature, i) => {
+            const Icon = featureStyles[i].icon
             return (
-              <motion.article className={`feature-card accent-${feature.accent}`} key={feature.title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={reveal} transition={{ delay: i * 0.05 }}>
+              <motion.article className={`feature-card accent-${featureStyles[i].accent}`} key={feature.title} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={reveal} transition={{ delay: i * 0.05 }}>
                 <div className="feature-icon"><Icon /></div>
                 <small>{feature.label}</small>
                 <h3>{feature.title}</h3>
                 <p>{feature.description}</p>
-                <button onClick={() => scrollTo('demo')} aria-label={`Lihat demo ${feature.title}`}>LIHAT MODUL <ArrowRight size={14} /></button>
+                <button onClick={() => scrollTo('demo')} aria-label={`${copy.featuresSection.cardAria} ${feature.title}`}>{copy.featuresSection.cardCta} <ArrowRight size={14} /></button>
               </motion.article>
             )
           })}
@@ -194,56 +214,55 @@ export default function App() {
 
       <section className="section ecosystem" id="ekosistem">
         <div className="ecosystem-head">
-          <div className="section-kicker">03 / EKOSISTEM LIVE</div>
-          <h2>Dua platform. Satu chat.<br /><em>Semua ikut bermain.</em></h2>
+          <div className="section-kicker">{copy.ecosystem.kicker}</div>
+          <h2>{copy.ecosystem.title}<br /><em>{copy.ecosystem.accent}</em></h2>
         </div>
         <div className="flow">
-          <article className="platform-node tiktok"><div className="node-logo">♪</div><small>TIKTOK LIVE</small><b>Chat · Gift · Event</b></article>
+          <article className="platform-node tiktok"><div className="node-logo">♪</div><small>TIKTOK LIVE</small><b>{copy.ecosystem.tiktok}</b></article>
           <div className="flow-line"><span /><span /><span /></div>
-          <article className="core-node"><img src="/assets/jule-icon.png" alt="" /><small>JULE ENGINE</small><b>Normalize & Route</b></article>
+          <article className="core-node"><img src="/assets/jule-icon.png" alt="" /><small>JULE ENGINE</small><b>{copy.ecosystem.engine}</b></article>
           <div className="flow-line reverse"><span /><span /><span /></div>
-          <article className="platform-node youtube"><div className="node-logo">▶</div><small>YOUTUBE LIVE</small><b>Chat · Super Chat · Stats</b></article>
+          <article className="platform-node youtube"><div className="node-logo">▶</div><small>YOUTUBE LIVE</small><b>{copy.ecosystem.youtube}</b></article>
         </div>
         <div className="ecosystem-output">
-          {['Unified Chat', 'Games & Effects', 'Points & AI', 'TTS & Caption', 'OBS Browser Sources'].map((item) => <span key={item}><i />{item}</span>)}
+          {copy.ecosystem.outputs.map((item) => <span key={item}><i />{item}</span>)}
         </div>
       </section>
 
       <section className="section demo" id="demo">
         <div className="section-heading">
-          <div><div className="section-kicker">04 / DEMONSTRASI</div><h2>Intip yang terjadi<br /><em>di balik layar.</em></h2></div>
-          <p>Simulasi antarmuka. Data di bawah bukan koneksi live atau akun platform nyata.</p>
+          <div><div className="section-kicker">{copy.demo.kicker}</div><h2>{copy.demo.title}<br /><em>{copy.demo.accent}</em></h2></div>
+          <p>{copy.demo.disclaimer}</p>
         </div>
         <div className="demo-layout">
-          <div className="demo-tabs" role="tablist" aria-label="Pilihan demonstrasi">
-            {[
-              ['chat', MessageIcon, 'Live Chat'],
-              ['game', Gamepad2, 'Game Interaktif'],
-              ['points', Trophy, 'Leaderboard'],
-              ['obs', MonitorUp, 'OBS Overlay'],
-            ].map(([id, Icon, label]) => (
-              <button role="tab" aria-selected={demo === id} className={demo === id ? 'active' : ''} key={String(id)} onClick={() => setDemo(String(id))}>
-                <Icon size={18} />{String(label)}
-              </button>
-            ))}
+          <div className="demo-tabs" role="tablist" aria-label={copy.demo.tablist}>
+            {copy.demo.tabs.map((label, index) => {
+              const id = demoTabIds[index]
+              const Icon = demoTabIcons[index]
+              return (
+                <button role="tab" aria-selected={demo === id} className={demo === id ? 'active' : ''} key={id} onClick={() => setDemo(id)}>
+                  <Icon size={18} />{label}
+                </button>
+              )
+            })}
           </div>
           <div className="demo-screen">
-            {demo === 'chat' && <DemoChat />}
-            {demo === 'game' && <DemoGame />}
-            {demo === 'points' && <DemoPoints />}
-            {demo === 'obs' && <DemoObs />}
+            {demo === 'chat' && <DemoChat copy={copy.demo} />}
+            {demo === 'game' && <DemoGame copy={copy.demo} />}
+            {demo === 'points' && <DemoPoints copy={copy.demo} />}
+            {demo === 'obs' && <DemoObs copy={copy.demo} />}
           </div>
         </div>
       </section>
 
       <section className="section games-section">
         <div className="section-heading">
-          <div><div className="section-kicker">05 / GAMES & OVERLAY</div><h2>Dari penonton<br />jadi <em>pemain utama.</em></h2></div>
+          <div><div className="section-kicker">{copy.gamesSection.kicker}</div><h2>{copy.gamesSection.title}<br /><em>{copy.gamesSection.accent}</em></h2></div>
         </div>
         <div className="games-grid">
-          {games.map((game, i) => (
+          {copy.games.map((game, i) => (
             <motion.article key={game.title} initial="hidden" whileInView="visible" viewport={{ once: true }} variants={reveal}>
-              <div className={`game-art game-${i}`}><div className="game-grid" /><span>{game.code}</span><div className="game-orbit" /></div>
+              <div className={`game-art game-${i}`}><div className="game-grid" /><span>{gameArt[i].code}</span><div className="game-orbit" /></div>
               <div className="game-meta"><small>{game.stat}</small><h3>{game.title}</h3><p>{game.description}</p></div>
             </motion.article>
           ))}
@@ -252,48 +271,48 @@ export default function App() {
 
       <section className="section technology" id="teknologi">
         <div className="tech-copy">
-          <div className="section-kicker">06 / TEKNOLOGI</div>
-          <h2>Modern di permukaan.<br /><em>Terstruktur di inti.</em></h2>
-          <p>Arsitektur JULE STUDIO memisahkan dashboard, proses bot, integrasi platform, penyimpanan, lisensi, dan renderer overlay. Event real-time disampaikan melalui SSE serta dukungan REST dan WebSocket.</p>
+          <div className="section-kicker">{copy.technology.kicker}</div>
+          <h2>{copy.technology.title}<br /><em>{copy.technology.accent}</em></h2>
+          <p>{copy.technology.description}</p>
         </div>
         <div className="tech-stack">
           {[
-            ['CLIENT', 'React 19 · TypeScript · Vite'],
-            ['SERVER', 'Node.js · Express · SSE / WebSocket'],
-            ['INTEGRATIONS', 'TikTok · YouTube · Gemini · Deepgram'],
-            ['DATA', 'Supabase · PostgreSQL · Secure Storage'],
-            ['DESKTOP', 'Electron · Windows Packaging'],
-            ['OVERLAY', 'OBS Browser Sources · Realtime State'],
-          ].map(([label, value]) => <div key={label}><small>{label}</small><b>{value}</b></div>)}
+            'React 19 · TypeScript · Vite',
+            'Node.js · Express · SSE / WebSocket',
+            'TikTok · YouTube · Gemini · Deepgram',
+            'Supabase · PostgreSQL · Secure Storage',
+            'Electron · Windows Packaging',
+            'OBS Browser Sources · Realtime State',
+          ].map((value, index) => <div key={copy.technology.labels[index]}><small>{copy.technology.labels[index]}</small><b>{value}</b></div>)}
         </div>
       </section>
 
       <section className="download" id="download">
         <div className="download-orb" />
         <div>
-          <div className="section-kicker">07 / DOWNLOAD</div>
-          <h2>Siap bikin chat<br /><em>ikut bermain?</em></h2>
-          <p>Unduh JULE STUDIO 3.2.1 Portable untuk Windows. Satukan TikTok LIVE dan YouTube LIVE, lalu bawa game, poin, suara, dan overlay OBS ke siaranmu.</p>
+          <div className="section-kicker">{copy.download.kicker}</div>
+          <h2>{copy.download.title}<br /><em>{copy.download.accent}</em></h2>
+          <p>{copy.download.description}</p>
         </div>
         <div className="download-action">
           <button
             className="button primary"
             onClick={() => window.location.assign('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe')}
           >
-            <Download size={17} /> Download
+            <Download size={17} /> {copy.download.button}
           </button>
           <span className="download-count" aria-live="polite">
-            {downloadCount.status === 'loading' && 'Memuat jumlah unduhan...'}
-            {downloadCount.status === 'loaded' && `${downloadCount.count.toLocaleString('id-ID')} total unduhan`}
-            {downloadCount.status === 'error' && 'Jumlah unduhan sementara tidak tersedia'}
+            {downloadCount.status === 'loading' && copy.download.countLoading}
+            {downloadCount.status === 'loaded' && `${new Intl.NumberFormat(localeCodes[language]).format(downloadCount.count)} ${copy.download.countSuffix}`}
+            {downloadCount.status === 'error' && copy.download.countError}
           </span>
         </div>
-        <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
+        <div className="release-note"><CircleDot /> {copy.download.note}</div>
       </section>
 
       <footer>
         <Logo compact />
-        <nav className="social-links" aria-label="Ikuti JULE STUDIO">
+        <nav className="social-links" aria-label={copy.footer.social}>
           <a href="https://github.com/kridoreal" target="_blank" rel="noreferrer" aria-label="GitHub">
             <FaGithub />
           </a>
@@ -307,10 +326,10 @@ export default function App() {
             <FaDiscord />
           </a>
         </nav>
-        <nav aria-label="Navigasi footer">
-          {navItems.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}
+        <nav aria-label={copy.footer.nav}>
+          {copy.nav.items.map((label, index) => <button key={navIds[index]} onClick={() => scrollTo(navIds[index])}>{label}</button>)}
         </nav>
-        <p>© 2026 JULE STUDIO. All rights reserved.</p>
+        <p>{copy.footer.copyright}</p>
       </footer>
     </main>
   )
@@ -320,22 +339,22 @@ function MessageIcon(props: { size?: number }) {
   return <Radio size={props.size} />
 }
 
-function DemoChat() {
+function DemoChat({ copy }: { copy: SiteCopy['demo'] }) {
   return <div className="chat-demo">
-    <div className="demo-bar"><b>Unified Live Chat</b><span><i /> 1.248 aktif</span></div>
+    <div className="demo-bar"><b>{copy.chatTitle}</b><span><i /> 1.248 {copy.active}</span></div>
     {[
-      ['AuliaR', 'TikTok', 'Seruuu! lanjut game-nya 🔥'],
-      ['RadenDev', 'YouTube', 'Hari ini Warzone mulai?'],
-      ['Kayla Y', 'TikTok', 'Aku sudah dapat 250 poin!'],
+      ['AuliaR', 'TikTok', copy.messages[0]],
+      ['RadenDev', 'YouTube', copy.messages[1]],
+      ['Kayla Y', 'TikTok', copy.messages[2]],
     ].map(([name, platform, message]) => <div className="chat-line" key={name}><div>{name[0]}</div><span><b>{name} <small>{platform}</small></b><p>{message}</p></span></div>)}
   </div>
 }
-function DemoGame() {
-  return <div className="game-demo"><div className="game-screen"><div className="maze">{Array.from({ length: 40 }).map((_, i) => <i className={i === 7 || i === 32 ? 'wall' : i === 18 ? 'player' : ''} key={i} />)}</div><span className="player-token">K</span></div><aside><small>LABIRIN / SIMULASI</small><b>Lobby terbuka</b><div><span>Player</span><strong>12</strong></div><div><span>Waktu</span><strong>00:42</strong></div></aside></div>
+function DemoGame({ copy }: { copy: SiteCopy['demo'] }) {
+  return <div className="game-demo"><div className="game-screen"><div className="maze">{Array.from({ length: 40 }).map((_, i) => <i className={i === 7 || i === 32 ? 'wall' : i === 18 ? 'player' : ''} key={i} />)}</div><span className="player-token">K</span></div><aside><small>{copy.gameLabel}</small><b>{copy.lobbyOpen}</b><div><span>{copy.player}</span><strong>12</strong></div><div><span>{copy.time}</span><strong>00:42</strong></div></aside></div>
 }
-function DemoPoints() {
-  return <div className="points-demo"><div className="demo-bar"><b>Community Leaderboard</b><span>DEMO DATA</span></div>{[['01','AuliaR','8.420'],['02','RadenDev','7.880'],['03','Kayla Y','6.950']].map(([rank,name,points]) => <div className="rank-line" key={name}><b>{rank}</b><i>{name[0]}</i><span>{name}</span><strong>{points} pts</strong></div>)}</div>
+function DemoPoints({ copy }: { copy: SiteCopy['demo'] }) {
+  return <div className="points-demo"><div className="demo-bar"><b>{copy.leaderboardTitle}</b><span>{copy.demoData}</span></div>{[['01','AuliaR','8.420'],['02','RadenDev','7.880'],['03','Kayla Y','6.950']].map(([rank,name,points]) => <div className="rank-line" key={name}><b>{rank}</b><i>{name[0]}</i><span>{name}</span><strong>{points} {copy.points}</strong></div>)}</div>
 }
-function DemoObs() {
-  return <div className="obs-demo"><div className="obs-frame"><div className="obs-hud"><span>LIVE</span><b>JULE STUDIO</b></div><div className="obs-chat"><b>LIVE CHAT</b><p><i>A</i> AuliaR: Mantap! 🔥</p><p><i>R</i> RadenDev: +250</p></div><div className="obs-alert"><Trophy /> <span><small>NEW HIGHLIGHT</small><b>Kayla Y · 3.2K</b></span></div></div><aside><small>UNIFIED OBS</small><b>Gaming Layout</b><div className="layer on">HUD <span /></div><div className="layer on">CHAT <span /></div><div className="layer on">INTERACTION <span /></div></aside></div>
+function DemoObs({ copy }: { copy: SiteCopy['demo'] }) {
+  return <div className="obs-demo"><div className="obs-frame"><div className="obs-hud"><span>LIVE</span><b>JULE STUDIO</b></div><div className="obs-chat"><b>{copy.obsTitle}</b><p><i>A</i> AuliaR: {copy.obsMessage1}</p><p><i>R</i> RadenDev: {copy.obsMessage2}</p></div><div className="obs-alert"><Trophy /> <span><small>{copy.newHighlight}</small><b>Kayla Y · 3.2K</b></span></div></div><aside><small>UNIFIED OBS</small><b>{copy.obsLayout}</b><div className="layer on">{copy.hud} <span /></div><div className="layer on">{copy.chat} <span /></div><div className="layer on">{copy.interaction} <span /></div></aside></div>
 }
