@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp } from 'lucide-react'
+import { FaDiscord, FaGithub, FaTiktok, FaYoutube } from 'react-icons/fa6'
 import DashboardPreview from './components/DashboardPreview'
 import { features, games } from './data/features'
 
@@ -292,6 +293,20 @@ export default function App() {
 
       <footer>
         <Logo compact />
+        <nav className="social-links" aria-label="Ikuti JULE STUDIO">
+          <a href="https://github.com/kridoreal" target="_blank" rel="noreferrer" aria-label="GitHub">
+            <FaGithub />
+          </a>
+          <a href="https://www.youtube.com/@kridopratomo" target="_blank" rel="noreferrer" aria-label="YouTube">
+            <FaYoutube />
+          </a>
+          <a href="https://www.tiktok.com/@tomosui" target="_blank" rel="noreferrer" aria-label="TikTok">
+            <FaTiktok />
+          </a>
+          <a href="https://discord.gg/c4bjgCKcj" target="_blank" rel="noreferrer" aria-label="Discord">
+            <FaDiscord />
+          </a>
+        </nav>
         <nav aria-label="Navigasi footer">
           {navItems.map(([label, id]) => <button key={id} onClick={() => scrollTo(id)}>{label}</button>)}
         </nav>
