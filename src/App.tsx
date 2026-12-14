@@ -20,6 +20,38 @@ const navItems = [
   ['Rilis', 'download'],
 ] as const
 
+type DownloadCountState =
+  | { status: 'loading' }
+  | { status: 'loaded'; count: number }
+  | { status: 'error' }
+
+function getDownloadCount(payload: unknown): number {
+  if (typeof payload !== 'object' || payload === null || !('assets' in payload) || !Array.isArray(payload.assets)) {
+    throw new Error('GitHub release response did not contain an asset list.')
+  }
+
+  const assets: unknown[] = payload.assets
+  const asset = assets.find((item: unknown) => (
+    typeof item === 'object' &&
+    item !== null &&
+    'name' in item &&
+    item.name === 'JULE-STUDIO-Portable-3.2.1.exe'
+  ))
+
+  if (
+    typeof asset !== 'object' ||
+    asset === null ||
+    !('download_count' in asset) ||
+    typeof asset.download_count !== 'number' ||
+    !Number.isSafeInteger(asset.download_count) ||
+    asset.download_count < 0
+  ) {
+    throw new Error('GitHub release response did not contain a valid download count.')
+  }
+
+  return asset.download_count
+}
+
 function Logo({ compact = false }: { compact?: boolean }) {
   return (
     <a className={`logo ${compact ? 'logo-compact' : ''}`} href="#beranda" aria-label="JULE STUDIO">
@@ -33,10 +65,41 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [demo, setDemo] = useState('chat')
   const [webglAvailable, setWebglAvailable] = useState(true)
+  const [downloadCount, setDownloadCount] = useState<DownloadCountState>({ status: 'loading' })
 
   useEffect(() => {
     const canvas = document.createElement('canvas')
     setWebglAvailable(Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl')))
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadDownloadCount = async () => {
+      try {
+        const response = await fetch(
+          'https://api.github.com/repos/kridoreal/JULE_STUDIO_RELEASES/releases/tags/v3.2.1',
+          {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: controller.signal,
+          },
+        )
+
+        if (!response.ok) {
+          throw new Error(`GitHub API returned ${response.status}.`)
+        }
+
+        const payload: unknown = await response.json()
+        setDownloadCount({ status: 'loaded', count: getDownloadCount(payload) })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Unable to load JULE STUDIO download count.', error)
+        setDownloadCount({ status: 'error' })
+      }
+    }
+
+    void loadDownloadCount()
+    return () => controller.abort()
   }, [])
 
   const scrollTo = (id: string) => {
@@ -211,12 +274,19 @@ export default function App() {
           <h2>Siap bikin chat<br /><em>ikut bermain?</em></h2>
           <p>Unduh JULE STUDIO 3.2.1 Portable untuk Windows. Satukan TikTok LIVE dan YouTube LIVE, lalu bawa game, poin, suara, dan overlay OBS ke siaranmu.</p>
         </div>
-        <button
-          className="button primary"
-          onClick={() => window.location.assign('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe')}
-        >
-          <Download size={17} /> Download
-        </button>
+        <div className="download-action">
+          <button
+            className="button primary"
+            onClick={() => window.location.assign('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe')}
+          >
+            <Download size={17} /> Download
+          </button>
+          <span className="download-count" aria-live="polite">
+            {downloadCount.status === 'loading' && 'Memuat jumlah unduhan...'}
+            {downloadCount.status === 'loaded' && `${downloadCount.count.toLocaleString('id-ID')} total unduhan`}
+            {downloadCount.status === 'error' && 'Jumlah unduhan sementara tidak tersedia'}
+          </span>
+        </div>
         <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
       </section>
 
