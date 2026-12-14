@@ -53,7 +53,7 @@ export default function App() {
             <button key={id} onClick={() => scrollTo(id)}>{label}</button>
           ))}
         </nav>
-        <button className="nav-cta" onClick={() => scrollTo('download')}>Lihat Versi <ArrowRight size={15} /></button>
+        <button className="nav-cta" onClick={() => scrollTo('download')}>Coba JULE STUDIO <ArrowRight size={15} /></button>
         <button className="menu-button" onClick={() => setMenuOpen(v => !v)} aria-label="Buka menu">
           {menuOpen ? <X /> : <Menu />}
         </button>
@@ -64,11 +64,11 @@ export default function App() {
         <div className="hero-glow one" /><div className="hero-glow two" />
         <motion.div className="hero-copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.8 }}>
           <div className="eyebrow"><span /> ECOSYSTEM 3.2.1 <b>STAGING</b></div>
-          <h1>Livestream.<br /><em>Secara Terhubung.</em></h1>
-          <p>Pusat kendali livestream untuk mengubah chat TikTok dan YouTube menjadi pengalaman interaktif: game, poin, AI, TTS, caption suara, dan overlay OBS dalam satu ekosistem.</p>
+          <h1>Bukan sekadar live.<br /><em>Ajak mereka bermain.</em></h1>
+          <p>Satu chat bisa memicu game, mengumpulkan poin, menyalakan efek, atau dibacakan dengan suara. Satukan TikTok LIVE dan YouTube LIVE—lalu biarkan penonton ikut membentuk jalannya siaran.</p>
           <div className="hero-actions">
-            <button className="button primary" onClick={() => scrollTo('fitur')}>Jelajahi Fitur <ArrowRight size={17} /></button>
-            <button className="button secondary" onClick={() => scrollTo('tentang')}>Tentang JULE STUDIO</button>
+            <button className="button primary" onClick={() => scrollTo('fitur')}>Lihat yang Bisa Dilakukan <ArrowRight size={17} /></button>
+            <button className="button secondary" onClick={() => scrollTo('demo')}>Intip Demo</button>
           </div>
           <div className="hero-proof">
             <div><b>2</b><span>Platform live</span></div>
@@ -94,12 +94,12 @@ export default function App() {
       <section className="section about" id="tentang">
         <motion.div className="about-copy" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} variants={reveal}>
           <div className="section-kicker">01 / TENTANG PRODUK</div>
-          <h2>Satu ruang kendali.<br /><em>Seluruh ekosistem live.</em></h2>
-          <p>JULE STUDIO adalah aplikasi desktop dan pusat kendali untuk mengelola siaran langsung, interaksi penonton, game streaming, media, serta tampilan overlay OBS. Dashboard mendukung TikTok LIVE dan YouTube LIVE dalam satu ruang kendali.</p>
-          <p>Penonton dapat berpartisipasi melalui chat: memperoleh poin, masuk leaderboard, memainkan game, mengirim media, memicu efek Throwables, melakukan voting, dan menerima respons AI atau suara TTS.</p>
+          <h2>Chat masuk.<br /><em>Pertunjukan dimulai.</em></h2>
+          <p>JULE STUDIO menyatukan TikTok LIVE dan YouTube LIVE dalam satu pusat kendali. Pantau percakapan, kelola bot, dan kirim aktivitas penonton ke game serta overlay OBS tanpa kehilangan kendali atas siaran.</p>
+          <p>Dari satu pesan, penonton bisa bergabung ke game, naik peringkat, mengirim media, memicu Throwables, ikut voting, atau mendengar respons AI lewat TTS. Chat bukan lagi sekadar obrolan—ia jadi bagian dari pertunjukan.</p>
           <div className="about-points">
-            <div><ShieldCheck /><span><b>Backend terkelola</b><small>Integrasi & credential tetap di server</small></span></div>
-            <div><Layers3 /><span><b>Arsitektur modular</b><small>Dashboard, bot, data, dan overlay terpisah</small></span></div>
+            <div><ShieldCheck /><span><b>Kendali tetap di tanganmu</b><small>Dashboard terpisah dari tampilan OBS</small></span></div>
+            <div><Layers3 /><span><b>Semua saling terhubung</b><small>Chat, game, poin, suara, dan overlay</small></span></div>
           </div>
         </motion.div>
         <motion.div className="about-visual" initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.7 }}>
@@ -109,8 +109,8 @@ export default function App() {
 
       <section className="section features" id="fitur">
         <div className="section-heading">
-          <div><div className="section-kicker">02 / FITUR UTAMA</div><h2>Dibangun untuk <em>aksi live.</em></h2></div>
-          <p>Setiap modul berasal dari implementasi JULE STUDIO yang aktif dan dapat digunakan dalam alur produk nyata.</p>
+          <div><div className="section-kicker">02 / FITUR UTAMA</div><h2>Bagaimana jika chat<br />bisa <em>mengubah jalannya live?</em></h2></div>
+          <p>Kenali alat yang mengubah pesan penonton menjadi aksi—dari game dan poin, sampai suara serta efek di layar.</p>
         </div>
         <div className="feature-grid">
           {features.map((feature, i) => {
@@ -131,7 +131,7 @@ export default function App() {
       <section className="section ecosystem" id="ekosistem">
         <div className="ecosystem-head">
           <div className="section-kicker">03 / EKOSISTEM LIVE</div>
-          <h2>Dari platform, menuju <em>aksi bersama.</em></h2>
+          <h2>Dua platform. Satu chat.<br /><em>Semua ikut bermain.</em></h2>
         </div>
         <div className="flow">
           <article className="platform-node tiktok"><div className="node-logo">♪</div><small>TIKTOK LIVE</small><b>Chat · Gift · Event</b></article>
@@ -147,7 +147,7 @@ export default function App() {
 
       <section className="section demo" id="demo">
         <div className="section-heading">
-          <div><div className="section-kicker">04 / DEMONSTRASI</div><h2>Preview pengalaman <em>JULE STUDIO.</em></h2></div>
+          <div><div className="section-kicker">04 / DEMONSTRASI</div><h2>Intip yang terjadi<br /><em>di balik layar.</em></h2></div>
           <p>Simulasi antarmuka. Data di bawah bukan koneksi live atau akun platform nyata.</p>
         </div>
         <div className="demo-layout">
@@ -174,7 +174,7 @@ export default function App() {
 
       <section className="section games-section">
         <div className="section-heading">
-          <div><div className="section-kicker">05 / GAMES & OVERLAY</div><h2>Interaksi yang <em>ikut hidup.</em></h2></div>
+          <div><div className="section-kicker">05 / GAMES & OVERLAY</div><h2>Dari penonton<br />jadi <em>pemain utama.</em></h2></div>
         </div>
         <div className="games-grid">
           {games.map((game, i) => (
@@ -208,14 +208,14 @@ export default function App() {
         <div className="download-orb" />
         <div>
           <div className="section-kicker">07 / DOWNLOAD</div>
-          <h2>JULE STUDIO <em>3.2.1</em></h2>
-          <p>Unduh JULE STUDIO Portable untuk Windows. Aplikasi menggunakan JULE Cloud Staging untuk login dan data poin, sementara pengaturan, lisensi, antrean, serta riwayat game dapat tersimpan secara lokal.</p>
+          <h2>Siap bikin chat<br /><em>ikut bermain?</em></h2>
+          <p>Unduh JULE STUDIO 3.2.1 Portable untuk Windows. Satukan TikTok LIVE dan YouTube LIVE, lalu bawa game, poin, suara, dan overlay OBS ke siaranmu.</p>
         </div>
         <a
           className="button primary"
           href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
         >
-          <Download size={17} /> Download v3.2.1
+          <Download size={17} /> Ambil JULE STUDIO 3.2.1
         </a>
         <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
       </section>
