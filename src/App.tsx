@@ -211,12 +211,12 @@ export default function App() {
           <h2>Siap bikin chat<br /><em>ikut bermain?</em></h2>
           <p>Unduh JULE STUDIO 3.2.1 Portable untuk Windows. Satukan TikTok LIVE dan YouTube LIVE, lalu bawa game, poin, suara, dan overlay OBS ke siaranmu.</p>
         </div>
-        <a
+        <button
           className="button primary"
-          href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
+          onClick={() => window.location.assign('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe')}
         >
           <Download size={17} /> Download
-        </a>
+        </button>
         <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe) · OBS Studio</div>
       </section>
 
