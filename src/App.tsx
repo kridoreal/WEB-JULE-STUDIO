@@ -207,13 +207,17 @@ export default function App() {
         <div className="download-orb" />
         <div>
           <div className="section-kicker">07 / DOWNLOAD</div>
-          <h2>JULE STUDIO <em>3.2.0</em></h2>
-          <p>Versi ini terverifikasi dari package sumber JULE STUDIO. Tautan paket rilis belum dipublikasikan di proyek, sehingga website tidak membuat download palsu.</p>
+          <h2>JULE STUDIO <em>3.2.1</em></h2>
+          <p>Unduh JULE STUDIO Portable untuk Windows dan mulai gunakan seluruh fitur livestream dalam satu aplikasi.</p>
         </div>
-        <button className="button primary" onClick={() => document.getElementById('release-note')?.scrollIntoView({ behavior: 'smooth' })}>
-          <Download size={17} /> Status Rilis
-        </button>
-        <div id="release-note" className="release-note"><CircleDot /> Release installer belum terverifikasi · konfigurasi tautan akan diperbarui saat URL rilis tersedia.</div>
+        <a
+          className="button primary"
+          href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
+          download="JULE-STUDIO-Portable-3.2.1.exe"
+        >
+          <Download size={17} /> Download v3.2.1
+        </a>
+        <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe)</div>
       </section>
 
       <footer>
