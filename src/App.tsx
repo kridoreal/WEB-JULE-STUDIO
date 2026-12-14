@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp } from 'lucide-react'
+import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, CircleDot, Trophy, MonitorUp } from 'lucide-react'
 import DashboardPreview from './components/DashboardPreview'
 import { features, games } from './data/features'
 
@@ -17,6 +17,7 @@ const navItems = [
   ['Ekosistem', 'ekosistem'],
   ['Demo', 'demo'],
   ['Teknologi', 'teknologi'],
+  ['Rilis', 'download'],
 ] as const
 
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -62,17 +63,17 @@ export default function App() {
         <div className="grid-bg" />
         <div className="hero-glow one" /><div className="hero-glow two" />
         <motion.div className="hero-copy" initial="hidden" animate="visible" variants={reveal} transition={{ duration: 0.8 }}>
-          <div className="eyebrow"><span /> ECOSYSTEM 3.2.0 <b>LIVE</b></div>
+          <div className="eyebrow"><span /> ECOSYSTEM 3.2.1 <b>STAGING</b></div>
           <h1>Livestream.<br /><em>Secara Terhubung.</em></h1>
-          <p>Pusat kendali livestream untuk mengubah chat TikTok dan YouTube menjadi pengalaman interaktif: game, poin, AI, suara, dan overlay OBS dalam satu ekosistem.</p>
+          <p>Pusat kendali livestream untuk mengubah chat TikTok dan YouTube menjadi pengalaman interaktif: game, poin, AI, TTS, caption suara, dan overlay OBS dalam satu ekosistem.</p>
           <div className="hero-actions">
             <button className="button primary" onClick={() => scrollTo('fitur')}>Jelajahi Fitur <ArrowRight size={17} /></button>
             <button className="button secondary" onClick={() => scrollTo('tentang')}>Tentang JULE STUDIO</button>
           </div>
           <div className="hero-proof">
             <div><b>2</b><span>Platform live</span></div>
-            <div><b>5+</b><span>Mode overlay</span></div>
-            <div><b>4</b><span>Game aktif</span></div>
+            <div><b>6+</b><span>Mode overlay</span></div>
+            <div><b>6</b><span>Game interaktif</span></div>
           </div>
         </motion.div>
         <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 1.1, delay: 0.15 }}>
@@ -94,8 +95,8 @@ export default function App() {
         <motion.div className="about-copy" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} variants={reveal}>
           <div className="section-kicker">01 / TENTANG PRODUK</div>
           <h2>Satu ruang kendali.<br /><em>Seluruh ekosistem live.</em></h2>
-          <p>JULE STUDIO adalah aplikasi desktop dan server lokal untuk mengelola interaksi livestream. Proyek menggabungkan dashboard React/TypeScript, bot Node.js/Express, integrasi TikTok LIVE dan YouTube LIVE, penyimpanan Supabase, serta Browser Source OBS.</p>
-          <p>Tujuannya adalah membantu streamer mengubah percakapan penonton menjadi aktivitas: dari hadiah dan poin, hingga game, voting, TTS, dan overlay visual.</p>
+          <p>JULE STUDIO adalah aplikasi desktop dan pusat kendali untuk mengelola siaran langsung, interaksi penonton, game streaming, media, serta tampilan overlay OBS. Dashboard mendukung TikTok LIVE dan YouTube LIVE dalam satu ruang kendali.</p>
+          <p>Penonton dapat berpartisipasi melalui chat: memperoleh poin, masuk leaderboard, memainkan game, mengirim media, memicu efek Throwables, melakukan voting, dan menerima respons AI atau suara TTS.</p>
           <div className="about-points">
             <div><ShieldCheck /><span><b>Backend terkelola</b><small>Integrasi & credential tetap di server</small></span></div>
             <div><Layers3 /><span><b>Arsitektur modular</b><small>Dashboard, bot, data, dan overlay terpisah</small></span></div>
@@ -140,7 +141,7 @@ export default function App() {
           <article className="platform-node youtube"><div className="node-logo">▶</div><small>YOUTUBE LIVE</small><b>Chat · Super Chat · Stats</b></article>
         </div>
         <div className="ecosystem-output">
-          {['Unified Chat', 'Games & Effects', 'Points & AI', 'OBS Browser Sources'].map((item) => <span key={item}><i />{item}</span>)}
+          {['Unified Chat', 'Games & Effects', 'Points & AI', 'TTS & Caption', 'OBS Browser Sources'].map((item) => <span key={item}><i />{item}</span>)}
         </div>
       </section>
 
@@ -189,14 +190,14 @@ export default function App() {
         <div className="tech-copy">
           <div className="section-kicker">06 / TEKNOLOGI</div>
           <h2>Modern di permukaan.<br /><em>Terstruktur di inti.</em></h2>
-          <p>Arsitektur JULE STUDIO memisahkan pengalaman dashboard, proses bot, domain fitur, persistence, integrasi platform, dan renderer overlay.</p>
+          <p>Arsitektur JULE STUDIO memisahkan dashboard, proses bot, integrasi platform, penyimpanan, lisensi, dan renderer overlay. Event real-time disampaikan melalui SSE serta dukungan REST dan WebSocket.</p>
         </div>
         <div className="tech-stack">
           {[
             ['CLIENT', 'React 19 · TypeScript · Vite'],
             ['SERVER', 'Node.js · Express · SSE / WebSocket'],
-            ['INTEGRATIONS', 'TikTok · YouTube · Gemini'],
-            ['DATA', 'Supabase PostgreSQL · Hosted API'],
+            ['INTEGRATIONS', 'TikTok · YouTube · Gemini · Deepgram'],
+            ['DATA', 'Supabase · PostgreSQL · Secure Storage'],
             ['DESKTOP', 'Electron · Windows Packaging'],
             ['OVERLAY', 'OBS Browser Sources · Realtime State'],
           ].map(([label, value]) => <div key={label}><small>{label}</small><b>{value}</b></div>)}
@@ -208,16 +209,12 @@ export default function App() {
         <div>
           <div className="section-kicker">07 / DOWNLOAD</div>
           <h2>JULE STUDIO <em>3.2.1</em></h2>
-          <p>Unduh JULE STUDIO Portable untuk Windows dan mulai gunakan seluruh fitur livestream dalam satu aplikasi.</p>
+          <p>Aplikasi desktop berfokus pada ekosistem JULE Cloud Staging. Login dan data poin memakai layanan cloud, sedangkan pengaturan, lisensi, antrean, dan riwayat game dapat tersimpan secara lokal.</p>
         </div>
-        <a
-          className="button primary"
-          href="https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe"
-          download="JULE-STUDIO-Portable-3.2.1.exe"
-        >
-          <Download size={17} /> Download v3.2.1
-        </a>
-        <div className="release-note"><CircleDot /> Windows Portable · Installer (.exe)</div>
+        <button className="button primary" onClick={() => scrollTo('fitur')}>
+          <ArrowRight size={17} /> Jelajahi versi 3.2.1
+        </button>
+        <div className="release-note"><CircleDot /> Windows Desktop · OBS Studio · Lisensi lokal</div>
       </section>
 
       <footer>
