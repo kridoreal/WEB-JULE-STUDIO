@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
+import { Analytics } from '@vercel/analytics/react'
 import { ArrowRight, ChevronDown, Gamepad2, Menu, X, Radio, Sparkles, Layers3, ShieldCheck, Download, CircleDot, Trophy, MonitorUp, Languages } from 'lucide-react'
 import { FaDiscord, FaGithub, FaTiktok, FaYoutube } from 'react-icons/fa6'
 import DashboardPreview from './components/DashboardPreview'
@@ -331,6 +332,7 @@ export default function App() {
         </nav>
         <p>{copy.footer.copyright}</p>
       </footer>
+      <Analytics />
     </main>
   )
 }
