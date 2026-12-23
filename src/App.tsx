@@ -23,31 +23,63 @@ type DownloadCountState =
   | { status: 'loaded'; count: number }
   | { status: 'error' }
 
-function getDownloadCount(payload: unknown): number {
+type DownloadLinkState =
+  | { status: 'loading' }
+  | { status: 'loaded'; url: string }
+  | { status: 'error' }
+
+const latestReleaseApiUrl = 'https://api.github.com/repos/kridoreal/JULE_STUDIO_RELEASES/releases/latest'
+const latestReleasePageUrl = 'https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/latest'
+const releasesApiUrl = 'https://api.github.com/repos/kridoreal/JULE_STUDIO_RELEASES/releases'
+const portableAssetPattern = /^JULE-STUDIO-Portable-.+\.exe$/i
+
+function getPortableAssets(payload: unknown): Array<Record<string, unknown> & { name: string }> {
   if (typeof payload !== 'object' || payload === null || !('assets' in payload) || !Array.isArray(payload.assets)) {
     throw new Error('GitHub release response did not contain an asset list.')
   }
 
   const assets: unknown[] = payload.assets
-  const asset = assets.find((item: unknown) => (
+  return assets.filter((item: unknown): item is Record<string, unknown> & { name: string } => (
     typeof item === 'object' &&
     item !== null &&
     'name' in item &&
-    item.name === 'JULE-STUDIO-Portable-3.2.1.exe'
+    typeof item.name === 'string' &&
+    portableAssetPattern.test(item.name)
   ))
+}
 
+function getLatestReleaseDownloadUrl(payload: unknown): string {
+  const asset = getPortableAssets(payload)[0]
   if (
-    typeof asset !== 'object' ||
-    asset === null ||
-    !('download_count' in asset) ||
-    typeof asset.download_count !== 'number' ||
-    !Number.isSafeInteger(asset.download_count) ||
-    asset.download_count < 0
+    !asset ||
+    typeof asset.browser_download_url !== 'string' ||
+    !asset.browser_download_url.startsWith('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/')
   ) {
-    throw new Error('GitHub release response did not contain a valid download count.')
+    throw new Error('GitHub release response did not contain a valid download URL.')
   }
 
-  return asset.download_count
+  return asset.browser_download_url
+}
+
+function getReleaseDownloadCount(payload: unknown): number {
+  if (!Array.isArray(payload)) {
+    throw new Error('GitHub releases response did not contain a release list.')
+  }
+
+  return payload.reduce((releaseTotal: number, release: unknown) => (
+    getPortableAssets(release).reduce((assetTotal, asset) => {
+      const count = asset.download_count
+      if (typeof count !== 'number' || !Number.isSafeInteger(count) || count < 0) {
+        throw new Error('GitHub release response did not contain a valid download count.')
+      }
+
+      const total = assetTotal + count
+      if (!Number.isSafeInteger(total)) {
+        throw new Error('GitHub release download count exceeded the safe integer range.')
+      }
+      return total
+    }, releaseTotal)
+  ), 0)
 }
 
 function Logo({ compact = false }: { compact?: boolean }) {
@@ -65,6 +97,7 @@ export default function App() {
   const [language, setLanguage] = useState<Language>('id')
   const [webglAvailable, setWebglAvailable] = useState(true)
   const [downloadCount, setDownloadCount] = useState<DownloadCountState>({ status: 'loading' })
+  const [downloadLink, setDownloadLink] = useState<DownloadLinkState>({ status: 'loading' })
   const copy = translations[language]
 
   useEffect(() => {
@@ -81,10 +114,10 @@ export default function App() {
   useEffect(() => {
     const controller = new AbortController()
 
-    const loadDownloadCount = async () => {
+    const loadDownloadLink = async () => {
       try {
         const response = await fetch(
-          'https://api.github.com/repos/kridoreal/JULE_STUDIO_RELEASES/releases/tags/v3.2.1',
+          latestReleaseApiUrl,
           {
             headers: { Accept: 'application/vnd.github+json' },
             signal: controller.signal,
@@ -96,10 +129,51 @@ export default function App() {
         }
 
         const payload: unknown = await response.json()
-        setDownloadCount({ status: 'loaded', count: getDownloadCount(payload) })
+        setDownloadLink({ status: 'loaded', url: getLatestReleaseDownloadUrl(payload) })
       } catch (error) {
         if (controller.signal.aborted) return
-        console.error('Unable to load JULE STUDIO download count.', error)
+        console.error('Unable to load the latest JULE STUDIO download link.', error)
+        setDownloadLink({ status: 'error' })
+      }
+    }
+
+    void loadDownloadLink()
+    return () => controller.abort()
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    const loadDownloadCount = async () => {
+      try {
+        let total = 0
+        for (let page = 1; ; page += 1) {
+          const response = await fetch(`${releasesApiUrl}?per_page=100&page=${page}`, {
+            headers: { Accept: 'application/vnd.github+json' },
+            signal: controller.signal,
+          })
+
+          if (!response.ok) {
+            throw new Error(`GitHub API returned ${response.status}.`)
+          }
+
+          const payload: unknown = await response.json()
+          if (!Array.isArray(payload)) {
+            throw new Error('GitHub releases response did not contain a release list.')
+          }
+
+          const pageCount = getReleaseDownloadCount(payload)
+          total += pageCount
+          if (!Number.isSafeInteger(total)) {
+            throw new Error('GitHub release download count exceeded the safe integer range.')
+          }
+          if (payload.length < 100) break
+        }
+
+        setDownloadCount({ status: 'loaded', count: total })
+      } catch (error) {
+        if (controller.signal.aborted) return
+        console.error('Unable to load JULE STUDIO download count across releases.', error)
         setDownloadCount({ status: 'error' })
       }
     }
@@ -298,7 +372,7 @@ export default function App() {
         <div className="download-action">
           <button
             className="button primary"
-            onClick={() => window.location.assign('https://github.com/kridoreal/JULE_STUDIO_RELEASES/releases/download/v3.2.1/JULE-STUDIO-Portable-3.2.1.exe')}
+            onClick={() => window.location.assign(downloadLink.status === 'loaded' ? downloadLink.url : latestReleasePageUrl)}
           >
             <Download size={17} /> {copy.download.button}
           </button>

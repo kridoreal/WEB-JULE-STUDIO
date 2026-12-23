@@ -42,4 +42,4 @@ Website hanya menampilkan implementasi yang ditemukan pada proyek JULE STUDIO su
 - Supabase PostgreSQL
 - Electron dan packaging Windows
 
-Website menyediakan pilihan bahasa Indonesia, Inggris, Spanyol, Mandarin Sederhana, dan Jepang. Versi 3.2.1 mengacu pada ringkasan aplikasi sumber dan status proyek Staging; tautan installer menuju rilis Windows Portable.
+Website menyediakan pilihan bahasa Indonesia, Inggris, Spanyol, Mandarin Sederhana, dan Jepang. Versi 3.2.1 mengacu pada ringkasan aplikasi sumber dan status proyek Staging; tombol unduh mengambil asset Windows Portable dari rilis GitHub terbaru, sedangkan jumlah unduhan menjumlahkan asset Portable dari seluruh rilis yang dipublikasikan.
